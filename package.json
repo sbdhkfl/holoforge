@@ -1,0 +1,35 @@
+{
+  "name": "holoforge",
+  "version": "1.0.0",
+  "description": "HOLOFORGE — holographic, touch-first direct manipulation 3D CAD studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "start": "vite --host",
+    "app": "node scripts/serve.mjs --open",
+    "serve": "node scripts/serve.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "elements": "node scripts/build-element-data.mjs",
+    "test": "node scripts/test.mjs && node scripts/test-atom.mjs && node scripts/test-ai.mjs"
+  },
+  "keywords": [
+    "cad",
+    "3d",
+    "touch",
+    "three.js",
+    "modeling"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.188.0",
+    "three-bvh-csg": "^0.0.19"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

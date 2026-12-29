@@ -1,0 +1,8 @@
+node_modules/
+dist/
+_tmp/
+_repos/
+shots/
+*.log
+.DS_Store
+Thumbs.db

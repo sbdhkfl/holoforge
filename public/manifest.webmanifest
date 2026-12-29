@@ -1,0 +1,22 @@
+{
+  "name": "HOLOFORGE — Holographic Touch 3D CAD, Atomic Lab & AI",
+  "short_name": "HOLOFORGE",
+  "description": "Touch-first holographic 3D CAD studio with a periodic-table Atomic Lab (transmute elements by adding/removing protons, neutrons and electrons) and an optional AI builder.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#04070c",
+  "theme_color": "#04070c",
+  "categories": ["productivity", "graphics", "education", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Open AI Mode", "short_name": "AI", "url": "./?ai=1", "description": "Open HOLOFORGE with AI Mode" }
+  ]
+}

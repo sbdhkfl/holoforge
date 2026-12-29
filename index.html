@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#04070c" />
+    <meta name="description" content="HOLOFORGE — touch-first holographic 3D CAD studio with an Atomic Lab (transmute atoms by adding or removing protons, neutrons and electrons) and an optional AI builder." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="HOLOFORGE" />
+    <title>HOLOFORGE — Holographic Touch 3D CAD · Atomic Lab · AI</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="stage"></canvas>
+      <div id="vignette"></div>
+
+      <!-- top bar -->
+      <header id="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+            <polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="#3ee8ff" stroke-width="2.5"/>
+            <polygon points="24,12 35,18.5 35,29.5 24,36 13,29.5 13,18.5" fill="rgba(62,232,255,.18)" stroke="#7df9ff" stroke-width="2"/>
+            <circle cx="24" cy="24" r="3" fill="#ffb547"/>
+          </svg>
+          <span class="brand-name">HOLO<em>FORGE</em></span>
+        </div>
+        <div class="top-actions">
+          <button class="chip" id="btn-undo" title="Undo (Ctrl+Z)"><span class="ico">↶</span><span class="lbl">Undo</span></button>
+          <button class="chip" id="btn-redo" title="Redo (Ctrl+Y)"><span class="ico">↷</span><span class="lbl">Redo</span></button>
+          <button class="chip" id="btn-new" title="New scene"><span class="ico">✦</span><span class="lbl">New</span></button>
+          <button class="chip" id="btn-save" title="Save project (.holo)"><span class="ico">⤓</span><span class="lbl">Save</span></button>
+          <button class="chip" id="btn-open" title="Open project (.holo)"><span class="ico">⤒</span><span class="lbl">Open</span></button>
+          <button class="chip" id="btn-export" title="Export STL / GLB / PNG"><span class="ico">⇪</span><span class="lbl">Export</span></button>
+          <button class="chip ai" id="btn-ai" title="AI mode — let an AI build &amp; discover for you"><span class="ico">✦</span><span class="lbl">AI</span></button>
+          <button class="chip install hidden" id="btn-install" title="Install HOLOFORGE as an app"><span class="ico">⤋</span><span class="lbl">Install</span></button>
+          <button class="chip accent" id="btn-help" title="Help &amp; gestures"><span class="ico">?</span><span class="lbl">Help</span></button>
+        </div>
+      </header>
+
+      <!-- left: library / world -->
+      <aside id="left-panel" class="panel">
+        <div class="panel-tabs">
+          <button class="ptab active" data-ltab="world">World</button>
+          <button class="ptab" data-ltab="outliner">Parts</button>
+        </div>
+        <div class="panel-body" id="lpanel-world">
+          <div class="search-wrap">
+            <input id="lib-search" type="search" placeholder="Search 118 elements &amp; parts…" autocomplete="off" />
+          </div>
+          <div id="lib-tree" class="lib-tree"></div>
+        </div>
+        <div class="panel-body hidden" id="lpanel-outliner">
+          <div class="outliner-actions">
+            <button class="mini" id="btn-group" title="Group selected (Ctrl+G)">⛶ Group</button>
+            <button class="mini" id="btn-ungroup" title="Ungroup (Ctrl+Shift+G)">⛶ Ungroup</button>
+          </div>
+          <div id="outliner" class="outliner"></div>
+        </div>
+      </aside>
+      <button id="left-toggle" class="edge-toggle left" title="Toggle world panel">▸</button>
+
+      <!-- right: inspector -->
+      <aside id="right-panel" class="panel">
+        <div class="panel-body" id="inspector"></div>
+      </aside>
+      <button id="right-toggle" class="edge-toggle right" title="Toggle inspector">◂</button>
+
+      <!-- bottom dock -->
+      <nav id="dock" aria-label="Tools">
+        <button class="tool active" data-tool="select" title="Select / inspect (1)"><span class="ti">◈</span><span class="tl">Select</span></button>
+        <button class="tool" data-tool="move" title="Move (2)"><span class="ti">✥</span><span class="tl">Move</span></button>
+        <button class="tool" data-tool="rotate" title="Rotate (3)"><span class="ti">⟳</span><span class="tl">Rotate</span></button>
+        <button class="tool" data-tool="scale" title="Scale (4)"><span class="ti">⤢</span><span class="tl">Scale</span></button>
+        <span class="dock-sep"></span>
+        <button class="tool" data-tool="add" title="Add primitive / element (A)"><span class="ti">✚</span><span class="tl">Add</span></button>
+        <button class="tool" data-tool="paint" title="Paint material (P)"><span class="ti">◐</span><span class="tl">Paint</span></button>
+        <button class="tool" data-tool="delete" title="Delete part (Del)"><span class="ti">✖</span><span class="tl">Delete</span></button>
+        <span class="dock-sep"></span>
+        <button class="tool" data-tool="boolean" title="Combine / cut solids (B)"><span class="ti">⊕</span><span class="tl">Combine</span></button>
+        <button class="tool" data-tool="draw" title="Draw &amp; extrude on a face (D)"><span class="ti">✎</span><span class="tl">Draw 3D</span></button>
+        <button class="tool" data-tool="sketch" title="2D sketch to 3D (S)"><span class="ti">▱</span><span class="tl">Sketch 2D</span></button>
+        <button class="tool" data-tool="measure" title="Measure (M)"><span class="ti">↔</span><span class="tl">Measure</span></button>
+        <span class="dock-sep"></span>
+        <button class="tool" data-tool="clone" title="Clone selected (C)"><span class="ti">⧉</span><span class="tl">Clone</span></button>
+        <button class="tool" data-tool="xray" id="btn-xray" title="X-ray see-through (X)"><span class="ti">◎</span><span class="tl">X-Ray</span></button>
+        <button class="tool" data-tool="section" id="btn-section" title="Section cut (T)"><span class="ti">◫</span><span class="tl">Section</span></button>
+        <button class="tool" data-tool="explode" id="btn-explode" title="Exploded view"><span class="ti">❖</span><span class="tl">Explode</span></button>
+      </nav>
+
+      <!-- status -->
+      <div id="statusbar">
+        <span id="stat-mode">SELECT</span>
+        <span id="stat-hint">Tap a part to inspect · one finger orbits · two fingers pinch / pan</span>
+        <span id="stat-info"></span>
+      </div>
+
+      <!-- toasts -->
+      <div id="toasts"></div>
+
+      <!-- modal root -->
+      <div id="modal-root" class="hidden"></div>
+
+      <!-- loading -->
+      <div id="boot">
+        <div class="boot-ring"></div>
+        <div class="boot-txt">INITIALISING HOLOFORGE CORE…</div>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
