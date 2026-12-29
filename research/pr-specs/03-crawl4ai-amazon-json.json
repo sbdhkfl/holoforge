@@ -1,0 +1,13 @@
+{
+  "full": "unclecode/crawl4ai",
+  "branch": "fix/amazon-crawler-missing-import-json",
+  "title": "Add missing `import json` in AmazonProductCrawler error handler",
+  "body": "`crawl4ai/crawlers/amazon_product/crawler.py` calls `json.dumps(...)` in its `except` handler (line 17) but never imports `json`:\n\n```python\nexcept Exception as e:\n    self.logger.error(f\"Crawl failed: {str(e)}\")\n    return json.dumps({\n        \"error\": str(e),\n        \"metadata\": self.meta  # Include meta in error response\n    })\n```\n\nAny exception raised in `run()` therefore raises `NameError: name 'json' is not defined` instead of returning the JSON error payload. Adding `import json` fixes the error path.\n\nFound by ruff (`F821 Undefined name \\`json\\``).",
+  "files": [
+    {
+      "path": "crawl4ai/crawlers/amazon_product/crawler.py",
+      "find": "from crawl4ai.hub import BaseCrawler\n",
+      "replace": "import json\n\nfrom crawl4ai.hub import BaseCrawler\n"
+    }
+  ]
+}

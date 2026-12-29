@@ -1,0 +1,18 @@
+{
+  "full": "mvanhorn/last30days-skill",
+  "branch": "fix/missing-any-typing-import",
+  "title": "Import `Any` from typing in last30days.py and render.py",
+  "body": "`ruff check --select F821` reports undefined name `Any` in:\n\n- `skills/last30days/scripts/last30days.py:4465` (`config: dict[str, Any]`) — the file only imports `NamedTuple` from `typing`.\n- `skills/last30days/scripts/lib/render.py:2555,2565` (`value: Any`, `raw_title: Any`, `raw_url: Any`) — `typing` is not imported at all.\n\nBoth modules use `from __future__ import annotations`, so this does not crash at runtime, but the annotations reference an undefined name: ruff (F821), mypy and pyright all report it. This adds `Any` to the imports.\n\nVerified with `ruff check --select F821,F822,F823,F811` (no remaining findings in these files).\n\nFound during a static-analysis survey of popular AI repositories.",
+  "files": [
+    {
+      "path": "skills/last30days/scripts/last30days.py",
+      "find": "from typing import NamedTuple",
+      "replace": "from typing import Any, NamedTuple"
+    },
+    {
+      "path": "skills/last30days/scripts/lib/render.py",
+      "find": "from datetime import date\nfrom urllib.parse import urlparse",
+      "replace": "from datetime import date\nfrom typing import Any\nfrom urllib.parse import urlparse"
+    }
+  ]
+}

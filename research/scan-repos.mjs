@@ -74,7 +74,8 @@ function checkLinksInMarkdown(md, baseDir, exists) {
     rel = rel.replace(/\\/g, '/');
     let p = path.posix.normalize(path.posix.join(baseDir, rel));
     if (p.startsWith('..')) continue;
-    p = p.replace(/^\.\//, '');
+    p = p.replace(/^\.\//, '').replace(/\/+$/, '');
+    if (!p || p === '.') continue;
     const trailingSlash = rel.endsWith('/');
     const key = p + (trailingSlash ? '/' : '');
     if (seen.has(key)) continue;
@@ -96,12 +97,10 @@ function treeExistsFn(treePaths) {
   const exact = new Set(treePaths);
   const lower = new Map();
   for (const p of treePaths) { const l = p.toLowerCase(); if (!lower.has(l)) lower.set(l, p); }
-  return (p, isDir) => {
+  return (p) => {
     if (exact.has(p)) return 'exact';
-    if (isDir && exact.has(p + '/')) return 'exact';
     const l = p.toLowerCase();
     if (lower.has(l)) return 'case';
-    if (isDir && lower.has(l + '/')) return 'case';
     return null;
   };
 }
@@ -120,6 +119,7 @@ function walkRepo(dir) {
       if (e.isSymbolicLink()) continue;
       if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) stack.push(rel); continue; }
       if (!e.isFile()) continue;
+      if (e.name.startsWith('._')) continue; // AppleDouble resource-fork junk
       let st; try { st = fs.statSync(path.join(dir, rel)); } catch (_) { continue; }
       if (st.size > 4 * 1024 * 1024) continue;
       files.push({ rel, abs: path.join(dir, rel), size: st.size });
@@ -187,10 +187,20 @@ async function scanRepo(r, meta) {
     const txt = fs.readFileSync(f.abs, 'utf8');
     if (/\{\{|\{%|\{%-|<%|(^|\s)![A-Za-z][\w-]*/m.test(txt)) { skipped.yaml++; continue; } // templated YAML (Helm/Ansible/mkdocs macros/Jinja, custom tags)
     try {
-      const doc = YAML.parseDocument(txt, { uniqueKeys: false, strict: false, prettyErrors: false });
-      const errs = (doc.errors || []).filter((e) => !/Unresolved tag|Unknown tag/i.test(String(e.message)));
-      if (errs.length) findings.yaml.push({ file: f.rel, msg: String(errs[0].message || errs[0]).slice(0, 180), line: errs[0].linePos?.[0]?.line || null });
-    } catch (e) { findings.yaml.push({ file: f.rel, msg: String(e.message || e).slice(0, 180) }); }
+      const docs = YAML.parseAllDocuments(txt, { uniqueKeys: false, strict: false, prettyErrors: false });
+      let errs = [];
+      let multi = false;
+      for (const doc of docs) {
+        for (const e of doc.errors || []) {
+          const m = String(e.message || e);
+          if (/Unresolved tag|Unknown tag/i.test(m)) continue;
+          if (/Source contains multiple documents/i.test(m)) { multi = true; continue; }
+          errs.push({ msg: m, line: e.linePos?.[0]?.line || null });
+        }
+      }
+      void multi;
+      if (errs.length) findings.yaml.push({ file: f.rel, msg: String(errs[0].msg).slice(0, 180), line: errs[0].line });
+    } catch (e) { findings.yaml.push({ file: f.rel, msg: String(e.message || e).slice(0, 180), line: null }); }
   }
 
   // ---- conflict markers ----
@@ -212,10 +222,10 @@ async function scanRepo(r, meta) {
   const pyFiles = files.filter((f) => extOf(f.rel) === '.py' && !VENDOR_DIRS.has(f.rel.split('/')[0]) && f.size < 1024 * 1024).slice(0, 5000);
   stat.pyFiles = pyFiles.length;
   if (pyFiles.length) {
-    const res = await runFile('python3.13', [path.join(__dirname, 'py_syntax.py')], 120000, JSON.stringify(pyFiles.map((f) => f.rel)));
+    const res = await runFile('python3.13', [path.join(__dirname, 'py_syntax.py')], 120000, JSON.stringify(pyFiles.map((f) => f.abs)));
     try {
       const arr = JSON.parse(res.stdout || '[]');
-      for (const a of arr) findings.pySyntax.push({ file: a.f, line: a.line, msg: a.msg });
+      for (const a of arr) findings.pySyntax.push({ file: pyFiles[a.i]?.rel || '?', line: a.line, msg: a.msg });
     } catch (_) { stat.pyErr = res.stderr.slice(0, 120); }
   }
 
@@ -252,7 +262,8 @@ async function scanRepo(r, meta) {
   }
 
   // ---- markdown local link checks ----
-  const mdFiles = files.filter((f) => ['.md', '.mdx'].includes(extOf(f.rel)) && !VENDOR_DIRS.has(f.rel.split('/')[0]) && !/node_modules|site-packages/.test(f.rel) && f.size < 1500 * 1024)
+  const mdFiles = files.filter((f) => ['.md', '.mdx'].includes(extOf(f.rel)) && !VENDOR_DIRS.has(f.rel.split('/')[0]) && !/node_modules|site-packages|(^|\/)(macros|includes|snippets|partials|shortcodes|templates|_snippets)\//.test(f.rel) && f.size < 1500 * 1024)
+    .filter((f) => { const t = fs.readFileSync(f.abs, 'utf8'); return !(/\{\{|\{%|\{%-/.test(t.slice(0, 20000))); })
     .sort((a, b) => (a.rel.split('/').length - b.rel.split('/').length) || (b.size - a.size)).slice(0, 80);
   stat.mdFiles = mdFiles.length;
   const dirCache = new Map();
@@ -268,20 +279,9 @@ async function scanRepo(r, meta) {
     const name = lastSlash >= 0 ? p.slice(lastSlash + 1) : p;
     const set = dirList(d);
     if (!set) return null;
-    if (set.has(name)) {
-      // verify file (not directory) unless isDir: quick stat check via dir listing with types is costly; use statSync
-      try {
-        const st = fs.statSync(path.join(dir, p));
-        if (isDir ? st.isDirectory() : st.isFile()) return 'exact';
-        if (!isDir && st.isDirectory()) return null;
-      } catch (_) { return 'exact'; }
-    }
-    for (const n of set) if (n.toLowerCase() === name.toLowerCase()) {
-      try {
-        const st = fs.statSync(path.join(dir, lastSlash > 0 ? p.slice(0, lastSlash) : '', n));
-        if (isDir ? st.isDirectory() : st.isFile()) return 'case';
-      } catch (_) { return 'case'; }
-    }
+    // GitHub resolves relative links to files OR directories (with or without a trailing slash)
+    if (set.has(name)) return 'exact';
+    for (const n of set) if (n.toLowerCase() === name.toLowerCase()) return 'case';
     return null;
   };
   for (const f of mdFiles) {
@@ -304,7 +304,7 @@ for (const r of list) {
   const meta = fs.existsSync(path.join(META, `${r.rank}.json`)) ? JSON.parse(fs.readFileSync(path.join(META, `${r.rank}.json`), 'utf8')) : null;
   const rec = { rank: r.rank, full_name: r.full_name, stars: r.stars, language: r.language, size_kb: r.size_kb, cloned: clonedSet.has(r.full_name), findings: {}, counts: {}, clone: null };
   // README (API tree) link checks for ALL repos
-  if (meta && meta.readme && meta.tree) {
+  if (meta && meta.readme && meta.tree && !meta.truncated) {
     const base = meta.readme_path.includes('/') ? meta.readme_path.slice(0, meta.readme_path.lastIndexOf('/')) : '';
     const res = checkLinksInMarkdown(meta.readme, base, treeExistsFn(meta.tree.map((x) => x.p)));
     rec.findings.mdLinks = res.map((x) => ({ file: meta.readme_path, ...x }));

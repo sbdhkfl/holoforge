@@ -1,0 +1,18 @@
+{
+  "full": "FoundationAgents/MetaGPT",
+  "branch": "docs/fix-broken-relative-links",
+  "title": "Fix broken relative links in docs/README_FR.md and docs/NEWS.md",
+  "body": "Two links inside `docs/` are written relative to the repository root, but GitHub resolves relative links from the file's own directory, so they 404:\n\n- `docs/README_FR.md:138` links to `docs/ROADMAP.md`, which resolves to `docs/docs/ROADMAP.md`. The file lives at `docs/ROADMAP.md`, so the link should be `ROADMAP.md`.\n- `docs/NEWS.md:3` links to `examples` (\"check the [code](examples)!\"), which resolves to `docs/examples`. The directory is `examples/` at the repository root, so the link should be `../examples`.\n\nVerified both targets exist at the corrected paths.\n\nFound during a static-analysis survey of popular AI repositories (broken relative Markdown link check).",
+  "files": [
+    {
+      "path": "docs/README_FR.md",
+      "find": "[Élaborer une feuille de route](docs/ROADMAP.md)",
+      "replace": "[Élaborer une feuille de route](ROADMAP.md)"
+    },
+    {
+      "path": "docs/NEWS.md",
+      "find": "[code](examples)",
+      "replace": "[code](../examples)"
+    }
+  ]
+}

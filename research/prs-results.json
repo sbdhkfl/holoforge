@@ -1,0 +1,38 @@
+[
+  {
+    "id": "01-x1xhlol-json",
+    "ok": true,
+    "url": "https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools/pull/512",
+    "out": "forking x1xhlol/system-prompts-and-models-of-ai-tools → sbdhkfl/system-prompts-and-models-of-ai-tools …\n\nfork ready: sbdhkfl/system-prompts-and-models-of-ai-tools\nusing fork head sha 162db92f\nbranch created: fix/invalid-json-data-files\nupdated Traycer AI/phase_mode_tools.json → 343bf9d2\nupdated Lovable/Agent Tools.json → 802eaffe\nPR: https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools/pull/512"
+  },
+  {
+    "id": "02-last30days-any",
+    "ok": true,
+    "url": "https://github.com/mvanhorn/last30days-skill/pull/2068",
+    "out": "forking mvanhorn/last30days-skill → sbdhkfl/last30days-skill …\n\nfork ready: sbdhkfl/last30days-skill\nusing fork head sha 9e8da8e0\nbranch created: fix/missing-any-typing-import\nupdated skills/last30days/scripts/last30days.py → 699a8513\nupdated skills/last30days/scripts/lib/render.py → 824240d2\nPR: https://github.com/mvanhorn/last30days-skill/pull/2068"
+  },
+  {
+    "id": "03-crawl4ai-amazon-json",
+    "ok": true,
+    "url": "https://github.com/unclecode/crawl4ai/pull/2891",
+    "out": "forking unclecode/crawl4ai → sbdhkfl/crawl4ai …\n\nfork ready: sbdhkfl/crawl4ai\nusing fork head sha ae5bf840\nbranch created: fix/amazon-crawler-missing-import-json\nupdated crawl4ai/crawlers/amazon_product/crawler.py → a25648ad\nPR: https://github.com/unclecode/crawl4ai/pull/2891"
+  },
+  {
+    "id": "04-crawl4ai-webhook-dead-code",
+    "ok": true,
+    "url": "https://github.com/unclecode/crawl4ai/pull/2892",
+    "out": "using fork head sha ae5bf840\nbranch created: fix/webhook-remove-unreachable-dead-code\nupdated deploy/docker/webhook.py → 8d8f4919\nPR: https://github.com/unclecode/crawl4ai/pull/2892"
+  },
+  {
+    "id": "05-firecrawl-types-all",
+    "ok": true,
+    "url": "https://github.com/firecrawl/firecrawl/pull/6808",
+    "out": "forking firecrawl/firecrawl → sbdhkfl/firecrawl …\n\nfork ready: sbdhkfl/firecrawl\nusing fork head sha 7badcba5\nbranch created: fix/python-sdk-crawljbdata-export\nupdated apps/python-sdk/firecrawl/types.py → 456dc345\nPR: https://github.com/firecrawl/firecrawl/pull/6808"
+  },
+  {
+    "id": "06-metagpt-docs-links",
+    "ok": true,
+    "url": "https://github.com/FoundationAgents/MetaGPT/pull/2263",
+    "out": "forking FoundationAgents/MetaGPT → sbdhkfl/MetaGPT …\n\nfork ready: sbdhkfl/MetaGPT\nusing fork head sha 11cdf466\nbranch created: docs/fix-broken-relative-links\nupdated docs/README_FR.md → 60264064\nupdated docs/NEWS.md → 435cf5a3\nPR: https://github.com/FoundationAgents/MetaGPT/pull/2263"
+  }
+]

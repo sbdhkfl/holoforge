@@ -1,0 +1,13 @@
+{
+  "full": "unclecode/crawl4ai",
+  "branch": "fix/webhook-remove-unreachable-dead-code",
+  "title": "Remove unreachable code referencing undefined `webhook_url` in webhook delivery",
+  "body": "In `deploy/docker/webhook.py`, the tail of `WebhookDeliveryService._deliver()` contains an unreachable block after `raise _WebhookBlocked(\"too many webhook redirects\")` (lines 183-186):\n\n```python\n        raise _WebhookBlocked(\"too many webhook redirects\")\n\n        logger.error(\n            f\"Webhook delivery failed after {self.max_attempts} attempts to {webhook_url}\"\n        )\n        return False\n```\n\n- It can never run because of the `raise` above it.\n- `webhook_url` is not defined in `_deliver()` (it is a parameter of `send_webhook()`), so ruff flags it as `F821 Undefined name \\`webhook_url\\`` and running it would raise `NameError`.\n- `send_webhook()` already logs failures per attempt and returns `False` when retries are exhausted (lines 126-147).\n\nThis was leftover from an earlier refactor; the block can simply be removed.\n\nFound during a static-analysis survey of popular AI repositories (ruff F821 + unreachable code).",
+  "files": [
+    {
+      "path": "deploy/docker/webhook.py",
+      "find": "        raise _WebhookBlocked(\"too many webhook redirects\")\n\n        logger.error(\n            f\"Webhook delivery failed after {self.max_attempts} attempts to {webhook_url}\"\n        )\n        return False\n",
+      "replace": "        raise _WebhookBlocked(\"too many webhook redirects\")\n"
+    }
+  ]
+}

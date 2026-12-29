@@ -1,0 +1,13 @@
+{
+  "full": "firecrawl/firecrawl",
+  "branch": "fix/python-sdk-crawljbdata-export",
+  "title": "Remove non-existent `CrawlJobData` from `firecrawl.types.__all__`",
+  "body": "`apps/python-sdk/firecrawl/types.py` lists `'CrawlJobData'` in `__all__` (line 149), but that symbol is not defined or imported anywhere in the repository (the crawl job type is `CrawlJob`, imported from `.v2.types`).\n\nConsequences:\n- `from firecrawl.types import *` raises `AttributeError: module 'firecrawl.types' has no attribute 'CrawlJobData'`.\n- `__all__` advertises an export that does not exist (ruff `F822 Undefined name \\`CrawlJobData\\` in \\`__all__\\``).\n\nThis removes the stale entry from `__all__`. All other 87 names in `__all__` resolve (checked with an AST scan of the module).\n\nFound during a static-analysis survey of popular AI repositories.",
+  "files": [
+    {
+      "path": "apps/python-sdk/firecrawl/types.py",
+      "find": "    'CrawlJob',\n    'CrawlJobData',\n",
+      "replace": "    'CrawlJob',\n"
+    }
+  ]
+}

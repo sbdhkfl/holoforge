@@ -1,0 +1,18 @@
+{
+  "full": "x1xhlol/system-prompts-and-models-of-ai-tools",
+  "branch": "fix/invalid-json-data-files",
+  "title": "Fix invalid JSON in Traycer AI/phase_mode_tools.json and Lovable/Agent Tools.json",
+  "body": "Two dataset files cannot be parsed as JSON, so any tool that loads them with `JSON.parse` / `json.load` fails:\n\n- **`Traycer AI/phase_mode_tools.json`** — the `write_phases.description` string contains unescaped double quotes around `cut-over` (`final \"cut-over\" phase`, line 295 column 921), which terminates the JSON string early: `Expected ',' or '}' after property value in JSON at position 15940`. Escaped them as `\\\"cut-over\\\"`.\n- **`Lovable/Agent Tools.json`** — the JSON document itself is valid, but it is followed by a stray Markdown code fence (`\\`\\`\\`` on line 436), producing `Unexpected non-whitespace character after JSON at position 27940`. Removed the trailing fence.\n\nBoth files now parse cleanly (checked with `JSON.parse` and `python -m json.tool`); no keys or other content changed.\n\nFound during a static-analysis survey of popular AI repositories (invalid-JSON check).",
+  "files": [
+    {
+      "path": "Traycer AI/phase_mode_tools.json",
+      "find": "final \"cut-over\" phase",
+      "replace": "final \\\"cut-over\\\" phase"
+    },
+    {
+      "path": "Lovable/Agent Tools.json",
+      "find": "}\n```\n",
+      "replace": "}\n"
+    }
+  ]
+}
