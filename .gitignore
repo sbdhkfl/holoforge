@@ -2,6 +2,7 @@ node_modules/
 dist/
 _tmp/
 _repos/
+_tools/
 shots/
 *.log
 .DS_Store

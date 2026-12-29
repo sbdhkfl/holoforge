@@ -183,6 +183,10 @@ function serveStatic(req, res, pathname) {
     if (req.method === 'HEAD') { res.writeHead(200, headers); res.end(); return; }
     fs.readFile(target, (e2, buf) => {
       if (e2) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found'); return; }
+      // inject the proxy marker so the client knows the local AI proxy is available
+      if (target.endsWith('index.html')) {
+        buf = Buffer.from(buf.toString('utf8').replace('<head>', '<head><meta name="holoforge-proxy" content="1" />'));
+      }
       res.writeHead(200, { ...headers, 'Content-Length': buf.length });
       res.end(buf);
     });

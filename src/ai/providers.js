@@ -49,6 +49,13 @@ function proxyUrl() {
 export async function probeProxy() {
   const url = proxyUrl();
   if (!url) return false;
+  // Only probe when the page is served by our own app server (injects a meta marker) or on localhost.
+  // Static hosts (GitHub Pages, file://) skip the request entirely so there are no 404s in the console.
+  if (typeof document !== 'undefined') {
+    const marked = !!document.querySelector('meta[name="holoforge-proxy"]');
+    const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '');
+    if (!marked && !isLocal) return false;
+  }
   try {
     const health = new URL('api/ai/health', location.href).href;
     const res = await fetch(health, { cache: 'no-store' });
