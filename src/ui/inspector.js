@@ -104,6 +104,41 @@ export class Inspector {
         <button class="ac-btn plus" data-ad="${key}" data-dd="1" ${canPlus ? '' : 'disabled'} aria-label="Add one ${label}">+</button>
       </div>`;
     const pv = (label, value) => `<div class="kv"><span>${label}</span><span>${value}</span></div>`;
+    const syn = z > 0 ? d.synthesis : null;
+    const synthRows = syn ? [
+      ['Origin', syn.origin],
+      ['Feed / target', syn.feed],
+      ['Route', syn.route],
+      syn.reaction ? ['Reaction', syn.reaction] : null,
+      ['Conditions', syn.conditions],
+      ['Facility', syn.facility],
+      ['Typical scale', syn.qty],
+      syn.note ? ['Notes', syn.note] : null,
+    ].filter(Boolean).map(([k, v]) => `<div class="synth-row"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('') : '';
+    const synthCrit = syn ? syn.criteria.map((c) => `
+      <div class="synth-crit ${c.state}">
+        <span class="sc-ic">${c.icon}</span>
+        <div class="sc-body">
+          <b>${esc(c.label)}</b>
+          <span class="sc-val">${esc(c.value)}</span>
+          ${c.hint ? `<small>${esc(c.hint)}</small>` : ''}
+        </div>
+        <span class="sc-dot" title="${c.state === 'ok' ? 'met' : c.state === 'info' ? 'information' : c.state === 'warn' ? 'attention needed' : 'not achievable'}"></span>
+      </div>`).join('') : '';
+    const synthFactors = syn ? syn.factors.map((f) => `<div class="atom-note"><b>${f.icon} ${esc(f.title)}</b><span>${esc(f.text)}</span></div>`).join('') : '';
+    const synthSection = syn ? `
+      <div class="sec synth-sec">
+        <div class="sec-title">How to make it <span class="sp">synthesis · criteria · factors</span></div>
+        <div class="synth-head">
+          <span class="synth-kind ${syn.kindCls}">${syn.kindIcon} ${esc(syn.kindLabel)}</span>
+          <span class="synth-diff" title="${esc(syn.difficultyLabel)}">${'●'.repeat(syn.difficulty)}${'○'.repeat(Math.max(0, 5 - syn.difficulty))}<em>${syn.difficulty}/5</em></span>
+        </div>
+        <div class="synth-route">${synthRows}</div>
+        <div class="synth-sub">Criteria to make ${esc(d.isotope)} ${d.charge !== 0 ? `<span>(${esc(d.ionLabel)})</span>` : ''}</div>
+        <div class="synth-crits">${synthCrit}</div>
+        <div class="synth-sub">Factors that decide whether it can be made</div>
+        <div class="synth-factors">${synthFactors}</div>
+      </div>` : '';
     const propRows = el.z === 0 ? '' : `
       ${pv('Atomic mass', `${el.mass ?? '—'} u${el.massEstimated ? ' <em class="pred-em">predicted</em>' : ''}`)}
       ${pv('Phase at STP', esc(el.phase || '—'))}
@@ -150,6 +185,7 @@ export class Inspector {
         ${propRows}
         ${d.neutronGap != null && el.z >= 1 && el.z <= 83 ? `<div class="kv"><span>Distance to stability</span><span>${d.neutronGap === 0 ? '0 — stable' : `${d.neutronGap > 0 ? '−' : '+'}${Math.abs(d.neutronGap)} neutron${Math.abs(d.neutronGap) === 1 ? '' : 's'} to reach stable`}</span></div>` : ''}
       </div>`}
+      ${synthSection}
       <div class="sec">
         <div class="sec-title">Behaviour &amp; predictions</div>
         <div class="atom-notes">

@@ -11,6 +11,7 @@
  */
 import { ELEMENTS, SHELL_NAMES, shellsFor } from './library.js';
 import { ELEMENT_PROPS } from './elements-data.js';
+import { synthesisInfo } from './synthesis.js';
 
 export const MAX_Z = 200;
 export const MAX_N = 400;
@@ -309,7 +310,7 @@ export function stabiliseNeutrons(z, n) {
   return Math.max(0, Math.min(MAX_N, a - z));
 }
 
-function stability(z, n, el) {
+export function stability(z, n, el) {
   const A = z + n;
   const known = KNOWN_NUCLIDES[`${z}:${A}`];
   if (z === 0) {
@@ -480,6 +481,17 @@ export function describeAtom({ z, n, e }) {
     notes.push({ icon: '🌍', title: 'Natural occurrence', text: `${isotope} is the most abundant natural isotope of ${el.name}.` });
   }
   if (info && info.summary) notes.push({ icon: '📖', title: 'About the element', text: info.summary });
+  // 9. how to make it — synthesis route, criteria and feasibility factors
+  let synth = null;
+  if (info) {
+    try { synth = synthesisInfo({ z, n, e }); } catch (err) { console.warn('synthesisInfo failed', err); }
+    if (synth) {
+      notes.push({
+        icon: synth.kindIcon, title: 'How to make it',
+        text: `${synth.kindLabel} · difficulty ${synth.difficulty}/5. Feed: ${synth.feed}. Route: ${synth.route}.${synth.reaction ? ` Reaction: ${synth.reaction}.` : ''} Conditions: ${synth.conditions}. Scale: ${synth.qty}.`,
+      });
+    }
+  }
 
   return {
     z, n, e, a: A, charge, totalE, shells,
@@ -487,7 +499,7 @@ export function describeAtom({ z, n, e }) {
     shellText: shellText(shells),
     stability: stab, neutronGap: neutrGap,
     canBeNeutral: z >= 0,
-    notes,
+    notes, synthesis: synth,
     estimatedStability: stab.label.includes('estimate') || !!stab.halfLife?.includes('estimate'),
     known,
   };

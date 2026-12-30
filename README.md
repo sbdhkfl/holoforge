@@ -13,6 +13,8 @@ It ships as **one self-contained HTML file** (`dist/index.html`, ~1.2 MB) that r
 **Live demo (GitHub Pages):** https://sbdhkfl.github.io/holoforge/ — installable as an app from Chrome/Edge on Windows, Android, macOS or Linux.
 
 > New: **Atomic Lab** — add/remove protons, neutrons and electrons from any element and watch it transmute into the element matching those counts, become an isotope or an ion, or invent predicted superheavy elements (Z > 118) with estimated properties and decay modes.
+>
+> New: **How to make it** — every atom now carries its full synthesis plan: cosmic origin, feed/target, production route (mining, reactor neutron capture, heavy-ion fusion), reaction equation, conditions, facility, scale, a live **criteria checklist** for the selected isotope/ion and the physics factors (binding energy, Coulomb barrier, magic shells, island of stability) that decide whether it can be made at all. Works for all 118 elements, historical routes for Z = 104–118, and proposed beam + target pairs for the never-synthesised Z = 119–126.
 > New: **AI Mode (optional)** — a built-in AI co-pilot that can design and build models, discover new elements, transmute atoms, style parts and drive the camera. Works with an API key (OpenAI, Anthropic, Gemini, OpenRouter) or a **local model** (Ollama, LM Studio, any OpenAI-compatible server), directly or via the bundled local proxy. The API key stays in your browser.
 
 ---
@@ -71,6 +73,14 @@ npm test           # all end-to-end tests (needs Chrome + Playwright)
   - **Isotope science**: most abundant isotope per element, stable neutron ranges, known nuclide half-lives and decay modes (α, β⁻, β⁺/EC, spontaneous fission), neutron gap and “stabilise” button.
   - **Beyond the table**: add enough protons to go past Z = 118 — the lab creates a predicted superheavy element using IUPAC systematic naming (e.g. Z=120 *Unbinilium*, Z=126 *Unbihexium*), with predicted period/block/group, estimated half-life, and notes about the **island of stability** around Z≈126, N≈184. Maximum Z = 200, N = 400, E = 300.
   - Deleting a proton/neutron/electron part with the Delete tool or key also removes that particle (and transmutes); deleting all parts removes the atom.
+  - **How to make it — synthesis, criteria & factors** (`.synth-sec`), shown for every atom (Z = 1–200) and summarised in the Periodic Table card:
+    - **Origin & class** — big-bang/stellar nucleosynthesis, natural decay chain, nuclear reactor, particle accelerator, or predicted (never synthesised), with a 1–5 difficulty rating.
+    - **Production plan** — feed/target, route, reaction equation, conditions (temperature, neutron flux or beam energy), facility (e.g. HFIR, JINR Dubna, GSI, RIKEN, LBNL) and typical scale (Mt/yr → tonnes → grams → picograms → atoms).
+    - **Curated real routes** for every element: industrial extraction (blast furnace, Hall–Héroult, Kroll, cyanide leach…), reactor chains (²³⁸U(n,γ)²³⁹U → β⁻ → ²³⁹Np → β⁻ → ²³⁹Pu, HFIR actinide build-up to ²⁵⁷Fm, ⁹⁹Mo → ⁹⁹ᵐTc generators) and accelerator reactions (²⁵³Es(α,n)²⁵⁶Md, ²⁴⁸Cm(¹⁸O,α3n)²⁵⁹No, ²⁰⁸Pb(⁵⁸Fe,n)²⁶⁵Hs, ²⁴⁹Cf(⁴⁸Ca,3n)²⁹⁴Og…).
+    - **Live criteria checklist** evaluated on the selected particles: protons, neutrons vs. the standard product isotope, electrons/ion charge (with ionisation energy or electron affinity hint), lifetime, N/Z balance, occurrence / neutron flux / Coulomb barrier, target or feed, magic shell closure, facility & yield. Each row is rated met / info / attention / not achievable.
+    - **Feasibility factors**: cosmic origin, liquid-drop binding energy (MeV/nucleon vs. the ⁶²Ni peak), Coulomb barrier (CM and lab MeV, MeV/u beam) from the actual beam + target pair, neutron-economy limits, isotope/yield notes, charge engineering and the **island of stability** (N = 184) for superheavies.
+    - **Predicted elements (Z = 119–200)**: proposed beam + target pairs for Z = 119–126 (⁵⁰Ti + ²⁴⁹Bk → ²⁹⁶Uue, ⁵⁰Ti + ²⁴⁹Cf, ⁵⁴Cr + ²⁴⁹Bk, ⁵⁸Fe + ²⁴⁸Cm, ⁶⁴Ni + ²⁴⁹Cf…), multinucleon transfer as the alternative, an honest warning when the selected isotope is too neutron-rich for the pair (e.g. Z=120, N=184 asks for A=304 while ⁵⁰Ti + ²⁴⁹Cf only reaches A=299), and “beyond current technology” for Z > 126.
+    - The AI system prompt knows this system too, so in AI Mode you can ask *“how would I make element 120 with 184 neutrons?”* and get the route, criteria and factors in the reply while the atom is added.
 - **Optional AI Mode** — the ✦ **AI** chip in the top bar opens the HOLO co-pilot panel:
   - Chat in plain language: *“Design a Mars rover with six wheels and a solar deck”*, *“Discover element 126 with 184 neutrons”*, *“Transmute iron into gold step by step”*, *“Add a glowing lamp”*.
   - The model replies with a short explanation plus a JSON **action plan** that is executed in the scene: `new_scene`, `add_catalog`, `add_primitive`, `add_model_parts` / `build`, `add_atom`, `adjust_atom` / `transmute`, `add_subatomic`, `transform` / `move` / `rotate` / `scale`, `set_part` / `style_part`, `delete`, `boolean`, `select`, `view` (focus/iso…), `style` (X-Ray / section / explode), plus atomic actions. Each action is shown as a chip in the reply, and the scene is live-updated (undo works on every step).
@@ -115,6 +125,7 @@ src/tools/boolean.js        CSG booleans (three-bvh-csg)
 src/data/library.js         16 models, 118 elements, subatomic particles, primitives
 src/data/elements-data.js   scientific periodic-table dataset (generated, 118 elements)
 src/data/atomic.js          Atomic Lab science engine: identity, isotopes, ions, decay, superheavies, 3D atom builder
+src/data/synthesis.js       "How to make it": curated origin/feed/route/reaction/facility data for Z=1–118, proposed routes for predicted Z>118, live criteria checklist, liquid-drop binding energy, Coulomb barrier, factors
 src/ai/providers.js         AI provider settings + chat protocols (OpenAI/Anthropic/Gemini/Ollama/LM Studio/custom/proxy)
 src/ai/actions.js           AI action language, system prompt, scene summary, action executor
 src/ui/*.js                 HUD, inspector, world panel, outliner, AI panel, modals
@@ -123,7 +134,8 @@ scripts/serve.mjs           local app server + AI proxy (/api/ai/chat, /api/ai/h
 scripts/build-element-data.mjs  regenerates elements-data.js from the open periodic-table JSON
 scripts/build-icons.mjs     generates PWA icons with headless Chrome
 scripts/test.mjs            43 end-to-end browser checks (Playwright + Chrome)
-scripts/test-atom.mjs       38 Atomic Lab checks (science engine + UI)
+scripts/test-atom.mjs       49 Atomic Lab checks (science engine + UI, incl. "How to make it")
+scripts/test-synthesis.mjs  32 unit checks for the synthesis engine (every Z=1–200, curated facts, predicted routes, physics estimates)
 scripts/test-ai.mjs         AI Mode E2E checks with a mock model, local proxy and PWA verification
 scripts/visual.mjs          screenshot pass at several laptop sizes & all models
 research/                   survey of top AI GitHub repos + findings (see research/README.md)
@@ -134,7 +146,7 @@ research/                   survey of top AI GitHub repos + findings (see resear
 
 ```bash
 npm run build
-npm test            # = node scripts/test.mjs && node scripts/test-atom.mjs && node scripts/test-ai.mjs
+npm test            # = test.mjs && test-atom.mjs && test-synthesis.mjs && test-ai.mjs
 ```
 
 The Playwright tests launch real Chrome against `file://…/dist/index.html` (and, for AI mode, against the local server), driving real mouse/touch events: welcome modal, demo car, tap-select, gizmo transforms with snapping, undo/redo, parametric edits, materials, library search, periodic table + atom build, Atomic Lab transmutation (protons/neutrons/electrons, ions, isotopes, superheavy elements), CSG cut + undo, Draw 3D, Sketch 2D, Measure, X-Ray, Section, Explode, Save/Open round-trip, Help modal, STL/GLB/PNG exports, touch gestures, AI actions against a mock OpenAI-compatible model (direct and via the local proxy), and PWA manifest/service-worker checks.

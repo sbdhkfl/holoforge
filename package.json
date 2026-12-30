@@ -13,7 +13,7 @@
     "serve": "node scripts/serve.mjs",
     "icons": "node scripts/build-icons.mjs",
     "elements": "node scripts/build-element-data.mjs",
-    "test": "node scripts/test.mjs && node scripts/test-atom.mjs && node scripts/test-ai.mjs"
+    "test": "node scripts/test.mjs && node scripts/test-atom.mjs && node scripts/test-synthesis.mjs && node scripts/test-ai.mjs"
   },
   "keywords": [
     "cad",

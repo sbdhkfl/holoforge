@@ -169,6 +169,42 @@ await sleep(500);
 const left = await page.evaluate(() => window.__app.model.parts.length);
 check('Delete with the whole atom selected removes the whole atom', left === 0, `parts=${left}`);
 
+/* ---------- 9b. "How to make it": synthesis route, criteria & factors ---------- */
+const freshAtom = async (z, opts = {}) => {
+  await page.evaluate(({ z, opts }) => {
+    const app = window.__app;
+    app.model.clearAll(false); app.model.undoStack = []; app.model.redoStack = []; app.bus.emit('history');
+    app.addAtom(z, opts);
+  }, { z, opts });
+  await sleep(900);
+};
+await freshAtom(43);
+check('How to make it section appears in the Atomic Lab', await page.locator('.synth-sec').count() === 1);
+let syn = (await labText('.synth-sec')).replace(/\s+/g, ' ');
+check('Tc: "Nuclear reactor" kind badge + difficulty 5/5', (await labText('.synth-kind')).includes('Nuclear reactor') && /5\/5/.test(await labText('.synth-diff')), (await labText('.synth-head')).replace(/\s+/g, ' '));
+check('Tc: route + reaction ²³⁵U(n,f)⁹⁹Mo → ⁹⁹ᵐTc, facility & scale shown', /²³⁵U\(n,f\)⁹⁹Mo/.test(syn) && /Research reactors/i.test(syn) && /tonne-scale/.test(syn));
+const critTc = await page.locator('.synth-crit').count();
+const facTc = await page.locator('.synth-factors .atom-note').count();
+check('Tc: criteria checklist (≥8 rows) + synthesis factors (≥4)', critTc >= 8 && facTc >= 4, `criteria=${critTc} factors=${facTc}`);
+check('Tc: criteria include protons, neutrons, electrons, lifetime, N/Z balance, flux, target, facility', ['PROTONS', 'NEUTRONS', 'ELECTRONS', 'LIFETIME', 'NEUTRON–PROTON BALANCE', 'NEUTRON FLUX', 'TARGET / FEED', 'FACILITY & YIELD'].every((t) => syn.toUpperCase().includes(t)));
+await shot('a08-how-to-make-tc');
+
+await freshAtom(118);
+syn = (await labText('.synth-sec')).replace(/\s+/g, ' ');
+check('Og: accelerator kind, reaction ²⁴⁹Cf(⁴⁸Ca,3n)²⁹⁴Og, beam-energy criterion', (await labText('.synth-kind')).includes('Particle accelerator') && /²⁴⁹Cf\(⁴⁸Ca,3n\)²⁹⁴Og/.test(syn) && /Coulomb barrier ≈ \d+ MeV/.test(syn) && /MeV\/u/.test(syn), (await labText('.synth-kind')).trim());
+check('Og-294: lifetime flagged red (t½ 0.7 ms) and only ~5 atoms ever made', (await page.locator('.synth-crit.bad').count()) >= 1 && /5 atoms/.test(syn));
+
+await freshAtom(120, { neutrons: 184, electrons: 120 });
+syn = (await labText('.synth-sec')).replace(/\s+/g, ' ');
+check('Z=120 N=184: predicted badge, island of stability, magic N=184 shell criterion', (await labText('.synth-kind.predicted')).includes('never synthesised') && /Island of stability/i.test(syn) && /closed neutron shell/i.test(syn) && /inside the predicted island/i.test(syn));
+check('Z=120 N=184: reaction explains ⁵⁰Ti + ²⁴⁹Cf cannot reach A=304 and suggests MNT', /⁵⁰Ti \+ ²⁴⁹Cf/.test(syn) && /cannot reach 304Ubn/.test(syn) && /multinucleon transfer/.test(syn));
+await shot('a09-how-to-make-predicted');
+
+await freshAtom(26);
+await clickAd('e', -1);
+syn = (await labText('.synth-sec')).replace(/\s+/g, ' ');
+check('Fe⁺ ion: electron criterion flips to warning and explains ionisation', /ion charge \+1/.test(syn) && /ionisation energy/i.test(syn) && (await page.locator('.synth-crit.warn').count()) >= 1);
+
 /* ---------- 10. periodic table modal shows real scientific properties ---------- */
 await page.locator('.lib-cat[data-cat="atoms"] .lib-cat-head').click();
 await sleep(150);
@@ -178,6 +214,7 @@ await page.locator('.pel[data-z="79"]').click();
 await sleep(200);
 const ptTxt = (await labText('#pt-info')).replace(/\s+/g, ' ');
 check('Periodic table info: gold melting 1337.33 K, density 19.3, electronegativity 2.54', /1337\.33 K/.test(ptTxt) && /19\.3 g\/cm³/.test(ptTxt) && /2\.54/.test(ptTxt) && /\[Xe\] 4f14 5d10 6s1/.test(ptTxt), ptTxt.slice(0, 170));
+check('Periodic table info: "How it\'s made" + synthesis route + reaction for gold', /How it's made/.test(ptTxt) && /From nature \/ industry/.test(ptTxt) && /Synthesis route/.test(ptTxt) && /Cyanide leach/i.test(ptTxt) && /4Au \+ 8CN⁻/.test(ptTxt), ptTxt.slice(-220));
 await shot('a07-ptable-gold');
 await page.keyboard.press('Escape');
 

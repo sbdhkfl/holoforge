@@ -159,6 +159,11 @@ export class WorldPanel {
               <div class="kv"><span>Electron config</span><span>${esc(el.cfg || '—')}</span></div>
               <div class="kv"><span>Shells</span><span>${esc(shellText(d.shells))}</span></div>
               ${d.stability.status !== 'stable' ? `<div class="kv"><span>Decay</span><span>${esc(d.stability.mode)} · t½ ${esc(d.stability.halfLife)}</span></div>` : ''}
+              ${d.synthesis ? `
+                <div class="kv"><span>How it's made</span><span>${d.synthesis.kindIcon} ${esc(d.synthesis.kindLabel)} · difficulty ${d.synthesis.difficulty}/5</span></div>
+                <div class="kv"><span>Synthesis route</span><span>${esc(d.synthesis.route)}</span></div>
+                ${d.synthesis.reaction ? `<div class="kv"><span>Reaction</span><span>${esc(d.synthesis.reaction)}</span></div>` : ''}
+                <div class="kv"><span>Feed · facility · scale</span><span>${esc(d.synthesis.feed)} · ${esc(d.synthesis.facility)} · ${esc(d.synthesis.qty)}</span></div>` : ''}
               <div class="kv"><span>Parts in 3D model</span><span>${2 - (d.n === 0 ? 1 : 0) + d.shells.length * 2} editable parts</span></div>
               ${el.summary ? `<div class="kv-note" style="margin-top:4px">${esc(el.summary)}</div>` : ''}
             </div>

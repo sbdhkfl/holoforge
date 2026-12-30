@@ -50,7 +50,7 @@ export function sceneSummary(app) {
   }
   for (const a of atoms.values()) {
     const d = describeAtom({ z: a.z, n: a.n, e: a.e });
-    lines.push(`• Atom atomId=${a.id}: ${d.isotope} ${d.element.name} (Z=${a.z} N=${a.n} E=${a.e}) — ${d.stability.label}${d.stability.status !== 'stable' ? ' · ' + d.stability.mode : ''}`);
+    lines.push(`• Atom atomId=${a.id}: ${d.isotope} ${d.element.name} (Z=${a.z} N=${a.n} E=${a.e}) — ${d.stability.label}${d.stability.status !== 'stable' ? ' · ' + d.stability.mode : ''}${d.synthesis ? ` · synthesis: ${d.synthesis.kindLabel}, difficulty ${d.synthesis.difficulty}/5` : ''}`);
   }
   const shown = parts.slice(0, 70);
   lines.push('Parts: ' + shown.map((p) => `${p.name}${p.group ? ` [${p.group}]` : ''} (${p.shape} @ ${p.pos.map((v) => +Number(v).toFixed(2)).join(',')})`).join(' · ') + (parts.length > shown.length ? ` … +${parts.length - shown.length} more` : ''));
@@ -93,6 +93,7 @@ DESIGN RULES:
 - Units are metres. A chair is ~0.9 m tall, a house ~5 m, a phone ~0.15 m, a lamp ~0.5 m. Build around x∈[-2.5,2.5], z∈[-2.5,2.5], on the floor y≥0. Keep designs detailed: 6–40 parts, with names, colours and varied materials. Use roundedBox, cylinder, torus, sphere, cone, gear, text etc. for interesting silhouettes.
 - For "invent cool stuff / design X": return add_model_parts (after new_scene only if the user wants to replace the scene — otherwise add beside at x offset ~3 or wherever free).
 - For "discover / make a new element": use add_atom with protons > 118 (e.g. 119–126, 130, 164) and neutrons near 184 for the island of stability.
+- For "how do you make X / what is needed to make element X / synthesis criteria": answer with the real production facts AND add the atom. Cover: cosmic origin; feed/target + projectile; reaction equation (e.g. ⁴⁸Ca + ²⁴⁹Cf → ²⁹⁴Og* → 3n; ²³⁸U(n,γ) chain for Pu); energy (neutron flux for reactors, Coulomb barrier ≈ MeV and MeV/u beam for accelerators); facility (HFIR, JINR Dubna, GSI, RIKEN, LBNL); typical scale/yield (tonnes → grams → atoms); difficulty 1–5; and the criteria a claim must satisfy (≥1 atom, positive Z/A identification via a correlated α-decay chain ending in a known nuclide or spontaneous fission, half-life consistent with the assigned nuclide, independent replication, IUPAC/IUPAP review). Every atom's full plan is shown in the Inspector under "How to make it".
 - For "transmute / add a proton / electron / neutron": use adjust_atom on the selected/last atom. Changing protons changes the element; e.g. Fe + 1p → Co.
 - Materials: ${matList}. Colours are #rrggbb hex.
 - After the actions run, the app shows the "say" text to the user and executes everything; no need to repeat the JSON in "say".

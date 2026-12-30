@@ -495,6 +495,40 @@ body.dragging #stage { cursor: grabbing !important; }
 .atom-note b { display: block; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cyan-soft); margin-bottom: 1px; }
 .pred-em { font-style: normal; color: var(--amber); font-size: 10px; }
 
+/* ---- Synthesis: how to make the element (criteria & factors) ---- */
+.synth-sec .synth-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.synth-kind { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: rgba(62, 232, 255, 0.07); color: var(--text); }
+.synth-kind.natural { border-color: rgba(87, 242, 164, 0.5); background: rgba(87, 242, 164, 0.1); color: #b8ffd9; }
+.synth-kind.decay { border-color: rgba(255, 181, 71, 0.5); background: rgba(255, 181, 71, 0.1); color: #ffe0b0; }
+.synth-kind.reactor { border-color: rgba(111, 168, 255, 0.55); background: rgba(111, 168, 255, 0.12); color: #cfe1ff; }
+.synth-kind.accelerator { border-color: rgba(62, 232, 255, 0.55); background: rgba(62, 232, 255, 0.12); color: var(--cyan-soft); }
+.synth-kind.predicted { border-color: rgba(255, 93, 108, 0.6); background: rgba(255, 93, 108, 0.13); color: #ffc2c8; }
+.synth-diff { margin-left: auto; font-size: 10px; letter-spacing: 0.1em; color: var(--amber); white-space: nowrap; }
+.synth-diff em { font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+.synth-route { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+.synth-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 7px; font-size: 11.5px; line-height: 1.45; background: rgba(62, 232, 255, 0.035); border-radius: 7px; padding: 5px 7px; }
+.synth-row b { font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--cyan-soft); padding-top: 2px; }
+.synth-row span { color: #cfe8f2; overflow-wrap: anywhere; }
+.synth-sub { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 9px 0 5px; display: flex; align-items: center; gap: 6px; }
+.synth-sub span { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--cyan-soft); font-family: var(--mono); }
+.synth-crits { display: flex; flex-direction: column; gap: 5px; }
+.synth-crit { display: grid; grid-template-columns: 20px minmax(0, 1fr) 9px; gap: 7px; align-items: start; padding: 6px 8px; border-radius: 9px; border: 1px solid rgba(62, 232, 255, 0.16); background: rgba(62, 232, 255, 0.04); border-left: 3px solid rgba(62, 232, 255, 0.5); }
+.synth-crit.ok { border-left-color: #57f2a4; background: rgba(87, 242, 164, 0.055); }
+.synth-crit.warn { border-left-color: var(--amber); background: rgba(255, 181, 71, 0.06); }
+.synth-crit.bad { border-left-color: #ff5d6c; background: rgba(255, 93, 108, 0.07); }
+.sc-ic { font-size: 13px; line-height: 1.3; text-align: center; }
+.sc-body { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sc-body b { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cyan-soft); font-weight: 700; }
+.sc-val { font-size: 12px; font-weight: 600; color: #eef8fc; line-height: 1.35; overflow-wrap: anywhere; }
+.sc-body small { font-size: 10.5px; line-height: 1.4; color: var(--muted); margin-top: 1px; }
+.sc-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; background: rgba(62, 232, 255, 0.7); box-shadow: 0 0 8px rgba(62, 232, 255, 0.5); }
+.synth-crit.ok .sc-dot { background: #57f2a4; box-shadow: 0 0 8px rgba(87, 242, 164, 0.6); }
+.synth-crit.warn .sc-dot { background: var(--amber); box-shadow: 0 0 8px rgba(255, 181, 71, 0.6); }
+.synth-crit.bad .sc-dot { background: #ff5d6c; box-shadow: 0 0 8px rgba(255, 93, 108, 0.6); }
+.synth-factors { display: flex; flex-direction: column; gap: 6px; }
+.synth-factors .atom-note { border-left-color: rgba(255, 181, 71, 0.45); background: rgba(255, 181, 71, 0.04); }
+.synth-factors .atom-note b { color: #ffd9a0; }
+
 /* ============================== AI Mode ============================== */
 .chip.ai { border-color: rgba(155, 92, 255, 0.45); background: rgba(155, 92, 255, 0.14); color: #e5d6ff; }
 .chip.ai .ico { color: #b98bff; text-shadow: 0 0 10px rgba(185, 139, 255, 0.8); }
