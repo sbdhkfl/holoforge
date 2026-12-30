@@ -1,5 +1,6 @@
 node_modules/
 dist/
+panoptes/
 _tmp/
 _repos/
 _tools/
